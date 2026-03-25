@@ -1,0 +1,3 @@
+Anyi: 202453924 --- anyi123456 (Supervisor)
+Laura: 202453664 --- laura123456 (Estudiante)
+Diego: 202534567 --- diego123456 (Profesor)

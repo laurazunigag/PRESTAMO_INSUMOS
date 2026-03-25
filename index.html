@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inicio de Sesión</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+
+<div class="login-card">
+  <div class="login-image"></div>
+
+  <div class="login-form">
+    <h2>Inicio de Sesión</h2>
+    <form onsubmit="return verificarUsuario(event)">
+      <input type="text" id="codigo" class="form-control" placeholder="Código (Ej: 201234567)" required>
+      <input type="password" id="clave" class="form-control" placeholder="Contraseña" required>
+      <button type="submit" class="btn w-100">Ingresar</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  function verificarUsuario(event) {
+    event.preventDefault();
+  
+    const codigo = document.getElementById('codigo').value.trim();
+    const clave = document.getElementById('clave').value.trim();
+  
+    fetch('php/login.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: `codigo=${encodeURIComponent(codigo)}&clave=${encodeURIComponent(clave)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        switch (data.perfil) {
+          case 'estudiante':
+            window.location.href = 'html/estudiante.html';
+            break;
+          case 'profesor':
+            window.location.href = 'html/profesor.html';
+            break;
+          case 'supervisor':
+            window.location.href = 'html/supervisor.html';
+            break;
+          case 'administrador':
+            window.location.href = 'html/admin.html';
+            break;
+          default:
+            alert("Perfil desconocido.");
+        }
+      } else {
+        alert("Código o contraseña incorrectos.");
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert("Error al iniciar sesión.");
+    });
+  
+    return false;
+  }
+  </script>
+  
+</body>
+</html>

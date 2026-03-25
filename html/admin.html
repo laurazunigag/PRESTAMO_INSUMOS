@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administrador</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="../css/style3.css">
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="navbar-left">
+      <a href="../index.html"><img src="../imagenes/ICONO HOME.png" alt="Inicio"></a>
+    </div>
+    <div class="navbar-center">
+      <h2 id="nombreUsuario">Nombre del Usuario</h2>
+      <p id="perfilUsuario">Administrador</p>
+    </div>
+    <div class="navbar-right">
+      <div class="menu-usuario">
+        <div class="notificaciones">
+          <img src="../imagenes/Notificacion.png" alt="Notificaciones" id="iconoNotificaciones">
+          <span class="badge" id="contadorNotificaciones">0</span>
+          <div class="dropdown-notificaciones" id="menuNotificaciones">
+            <div class="notificaciones-header">
+              <h6>Notificaciones</h6>
+              <button class="btn btn-sm btn-link" onclick="marcarTodasLeidas()">Marcar todas como leídas</button>
+            </div>
+            <div class="notificaciones-lista" id="listaNotificaciones">
+              <!-- Las notificaciones se cargarán dinámicamente -->
+            </div>
+          </div>
+        </div>
+        <img src="../imagenes/ICONO USUARIO.png" alt="Usuario">
+        <div class="dropdown">
+          <button onclick="cerrarSesion()">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mt-4">
+
+    <!--USUARIOS-->
+    <div class="row justify-content-center mb-4">
+      <div class="col-md-8">
+        <div class="card h-100">
+          <div class="row g-0">
+            <div class="col-md-4">
+              <img src="../imagenes/USUARIOS.svg" class="img-fluid rounded-start" alt="Usuarios">
+            </div>
+            <div class="col-md-8">
+              <div class="card-body">
+                <h5 class="card-title">Usuarios</h5>
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item"><a href="usuarios_form.html#crearUsuario">Crear usuario</a></li>
+                  <li class="list-group-item"><a href="usuarios_form.html#modificarUsuario">Modificar datos de usuario</a></li>
+                  <li class="list-group-item"><a href="usuarios_form.html#eliminarUsuario">Eliminar usuario</a></li>
+                  <li class="list-group-item"><a href="usuarios_form.html#mostrarUsuarios">Ver todos los usuarios</a></li>
+                  <li class="list-group-item"><a href="usuarios_form.html#buscarUsuario">Buscar usuario</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <!--INSUMOS -->
+    <div class="row justify-content-center mb-4">
+      <div class="col-md-8">
+        <div class="card h-100">
+          <div class="row g-0">
+            <div class="col-md-4">
+              <img src="../imagenes/INSUMOS.svg" class="img-fluid rounded-start" alt="Insumos">
+            </div>
+            <div class="col-md-8">
+              <div class="card-body">
+                <h5 class="card-title">Insumos</h5>
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item"><a href="insumos_form.html#crearInsumo">Crear insumo</a></li>
+                  <li class="list-group-item"><a href="insumos_form.html#modificarInsumo">Modificar insumo</a></li>
+                  <li class="list-group-item"><a href="insumos_form.html#eliminarInsumo">Eliminar insumo</a></li>
+                  <li class="list-group-item"><a href="insumos_form.html#mostrarInsumos">Ver todos los insumos</a></li>
+                  <li class="list-group-item"><a href="insumos_form.html#buscarInsumo">Buscar insumo</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  
+    <!--REPORTES-->
+    <div class="row justify-content-center mb-4">
+      <div class="col-md-8">
+        <div class="card h-100">
+          <div class="row g-0">
+            <div class="col-md-4">
+              <img src="../imagenes/REPORTES.svg" class="img-fluid rounded-start" alt="Reportes">
+            </div>
+            <div class="col-md-8">
+              <div class="card-body">
+                <h5 class="card-title">Reportes</h5>
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item">
+                    <a href="#" onclick="generarReporte('insumos')">Reporte de Insumos en Bodega</a>
+                  </li>
+                  <li class="list-group-item">
+                    <a href="#" onclick="generarReporte('prestamos')">Reporte de Insumos Prestados</a>
+                  </li>
+                  <li class="list-group-item">
+                    <a href="#" onclick="generarReporte('reservas')">Reporte de Reservas Activas</a>
+                  </li>
+                  <li class="list-group-item">
+                    <a href="#" onclick="generarReporte('usuarios')">Reporte de Usuarios Activos</a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      fetch('../php/obtener_usuario.php')
+        .then(res => res.json())
+        .then(data => {
+          if (data.nombre && data.perfil) {
+            document.getElementById('nombreUsuario').textContent = data.nombre;
+            document.getElementById('perfilUsuario').textContent = data.perfil;
+          }
+        })
+        .catch(err => console.error('Error al cargar usuario:', err));
+    });
+
+    function mostrarFormulario(idFormulario) {
+      const formularios = document.querySelectorAll('.formulario');
+      formularios.forEach(f => f.style.display = 'none');
+      
+      const formulario = document.getElementById(idFormulario);
+      if (formulario) {
+        formulario.style.display = 'block';
+      }
+    }
+
+    function cerrarSesion() {
+      window.location.href = '../php/cerrar_sesion.php';
+    }
+
+    // Funciones para notificaciones
+    document.getElementById('iconoNotificaciones').addEventListener('click', function() {
+      document.getElementById('menuNotificaciones').classList.toggle('show');
+      cargarNotificaciones();
+    });
+
+    function cargarNotificaciones() {
+      fetch('../php/notificaciones.php?accion=obtener')
+        .then(res => res.json())
+        .then(data => {
+          const listaNotificaciones = document.getElementById('listaNotificaciones');
+          listaNotificaciones.innerHTML = '';
+          
+          data.forEach(notificacion => {
+            const notif = document.createElement('div');
+            notif.className = `notificacion ${notificacion.leida ? 'leida' : ''}`;
+            notif.innerHTML = `
+              <div class="notificacion-contenido">
+                <p>${notificacion.mensaje}</p>
+                <small>${notificacion.fecha}</small>
+              </div>
+              <div class="notificacion-acciones">
+                ${notificacion.tipo === 'reporte' ? 
+                  `<button onclick="descargarReporte('${notificacion.id}')" class="btn btn-sm btn-primary">Descargar</button>` : ''}
+              </div>
+            `;
+            listaNotificaciones.appendChild(notif);
+          });
+          
+          document.getElementById('contadorNotificaciones').textContent = 
+            data.filter(n => !n.leida).length;
+        })
+        .catch(err => console.error('Error al cargar notificaciones:', err));
+    }
+
+    function marcarTodasLeidas() {
+      fetch('../php/notificaciones.php?accion=marcar_todas', {
+        method: 'POST'
+      })
+      .then(() => cargarNotificaciones())
+      .catch(err => console.error('Error al marcar notificaciones:', err));
+    }
+
+    function generarReporte(tipo) {
+      fetch(`../php/generar_reporte.php?tipo=${tipo}`)
+        .then(res => res.blob())
+        .then(blob => {
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `reporte_${tipo}_${new Date().toISOString().split('T')[0]}.txt`;
+          document.body.appendChild(a);
+          a.click();
+          window.URL.revokeObjectURL(url);
+          a.remove();
+        })
+        .catch(err => console.error('Error al generar reporte:', err));
+    }
+
+    function descargarReporte(idReporte) {
+      fetch(`../php/descargar_reporte.php?id=${idReporte}`)
+        .then(res => res.blob())
+        .then(blob => {
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `reporte_${idReporte}.txt`;
+          document.body.appendChild(a);
+          a.click();
+          window.URL.revokeObjectURL(url);
+          a.remove();
+        })
+        .catch(err => console.error('Error al descargar reporte:', err));
+    }
+  </script>
+    
+</body>
+</html>

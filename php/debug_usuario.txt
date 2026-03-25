@@ -1,0 +1,11 @@
+Array
+(
+    [codigo_usuario] => 202534567
+    [session] => Array
+        (
+            [codigo_usuario] => 202534567
+            [nombre] => Diego Garcia
+            [perfil] => profesor
+        )
+
+)

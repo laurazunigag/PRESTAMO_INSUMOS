@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profesor</title>
+  <link rel="stylesheet" href="../css/style2.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script defer src="../js/usuarios.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-left">
+      <a href="../index.html"><img src="../imagenes/ICONO HOME.png" alt="Inicio"></a>
+    </div>
+    <div class="navbar-center">
+      <h2 id="nombreUsuario">Nombre del Usuario</h2>
+      <p id="perfilUsuario">Profesor</p>
+    </div>
+    <div class="navbar-right">
+      <div class="menu-usuario">
+        <div class="notificaciones">
+          <img src="../imagenes/Notificacion.png" alt="Notificaciones" id="iconoNotificaciones">
+          <span class="badge" id="contadorNotificaciones">0</span>
+          <div class="dropdown-notificaciones" id="menuNotificaciones">
+            <div class="notificaciones-header">
+              <h6>Notificaciones</h6>
+              <button class="btn btn-sm btn-link" onclick="marcarTodasLeidas()">Marcar todas como leídas</button>
+            </div>
+            <div class="notificaciones-lista" id="listaNotificaciones">
+              
+            </div>
+          </div>
+        </div>
+        <img src="../imagenes/ICONO USUARIO.png" alt="Usuario">
+        <div class="dropdown">
+          <button onclick="cerrarSesion()">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <h1>Solicitar Préstamo de Insumos</h1>
+
+    <div id="listaInsumos" class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Estado</th>
+            <th>Cantidad disponible</th>
+            <th>Descripción</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="insumosBody">
+        </tbody>
+      </table>
+    </div>
+
+    <div id="modalReserva" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Reservar Insumo</h2>
+        <form id="formReserva" class="form-reserva">
+          <input type="hidden" id="idInsumoReserva">
+          <div class="form-group mb-3">
+            <label for="fechaFinReserva" class="form-label">Fecha de fin:</label>
+            <input type="date" id="fechaFinReserva" class="form-control" required>
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary">Reservar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <h2>Mis Solicitudes</h2>
+    <button id="btnCargarSolicitudes" class="btn btn-primary mb-3">Cargar Mis Solicitudes</button>
+    <div id="misSolicitudes" class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>ID Solicitud</th>
+            <th>Insumo</th>
+            <th>Estado</th>
+            <th>Fecha inicio</th>
+            <th>Fecha fin</th>
+            <th>Fecha solicitud</th>
+          </tr>
+        </thead>
+        <tbody id="solicitudesBody">
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      fetch('../php/obtener_usuario.php')
+        .then(res => res.json())
+        .then(data => {
+          if (data.nombre && data.perfil) {
+            document.getElementById('nombreUsuario').textContent = data.nombre;
+            document.getElementById('perfilUsuario').textContent = data.perfil;
+          }
+        })
+        .catch(err => console.error('Error al cargar usuario:', err));
+    });
+
+    function cargarTablaInsumos() {
+      const formData = new FormData();
+      formData.append('accion', 'mostrar');
+      fetch('../php/insumos.php', {
+        method: 'POST',
+        body: formData
+      })
+      .then(res => res.text())
+      .then(html => {
+        document.getElementById('listaInsumos').innerHTML = html;
+        agregarBotonesReservar();
+      });
+    }
+
+    function agregarBotonesReservar() {
+      const filas = document.querySelectorAll('#listaInsumos table tr');
+      if (filas.length > 1) {
+        filas[0].innerHTML += '<th>Acción</th>';
+        for (let i = 1; i < filas.length; i++) {
+          const id = filas[i].children[0].textContent;
+          filas[i].innerHTML += `<td><button onclick="reservarInsumo(${id})">Reservar</button></td>`;
+        }
+      }
+    }
+
+    function reservarInsumo(id) {
+      document.getElementById('idInsumoReserva').value = id;
+      document.getElementById('modalReserva').style.display = 'block';
+    }
+
+    document.getElementById('formReserva').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData();
+      formData.append('id_insumo', document.getElementById('idInsumoReserva').value);
+      formData.append('fecha_fin', document.getElementById('fechaFinReserva').value);
+
+      fetch('../php/reservar_insumo.php', {
+        method: 'POST',
+        body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert('¡Reserva exitosa!');
+          document.getElementById('modalReserva').style.display = 'none';
+          cargarTablaInsumos();
+          cargarMisSolicitudes();
+        } else {
+          alert('No se pudo reservar: ' + data.mensaje);
+        }
+      })
+      .catch(err => {
+        console.error('Error:', err);
+        alert('Error al procesar la solicitud');
+      });
+    });
+
+    document.querySelector('.close').onclick = function() {
+      document.getElementById('modalReserva').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+      if (event.target == document.getElementById('modalReserva')) {
+        document.getElementById('modalReserva').style.display = 'none';
+      }
+    }
+
+    function cargarMisSolicitudes() {
+      fetch('../php/obtener_solicitudes.php')
+        .then(res => res.json())
+        .then(data => {
+          const tbody = document.getElementById('solicitudesBody');
+          tbody.innerHTML = '';
+          
+          if (data.error) {
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">${data.error}</td></tr>`;
+            console.error('Error detallado:', data);
+            return;
+          }
+          
+          if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center">No hay solicitudes disponibles.</td></tr>';
+          } else {
+            data.forEach(solicitud => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td>${solicitud.id_reserva}</td>
+                <td>${solicitud.nombre_insumo}</td>
+                <td>${solicitud.estado}</td>
+                <td>${solicitud.fecha_inicio}</td>
+                <td>${solicitud.fecha_fin}</td>
+                <td>${solicitud.fecha_solicitud}</td>
+              `;
+              tbody.appendChild(tr);
+            });
+          }
+        })
+        .catch(err => {
+          console.error('Error:', err);
+          document.getElementById('solicitudesBody').innerHTML = 
+            '<tr><td colspan="6" class="text-center text-danger">Error al cargar las solicitudes</td></tr>';
+        });
+    }
+
+    document.getElementById('btnCargarSolicitudes').addEventListener('click', cargarMisSolicitudes);
+
+    cargarTablaInsumos();
+
+    function cerrarSesion() {
+      window.location.href = '../php/cerrar_sesion.php';
+    }
+
+    function cargarNotificaciones() {
+      fetch('../php/notificaciones.php?accion=obtener')
+        .then(response => response.json())
+        .then(data => {
+          const listaNotificaciones = document.getElementById('listaNotificaciones');
+          const contador = document.getElementById('contadorNotificaciones');
+          
+          listaNotificaciones.innerHTML = '';
+          contador.textContent = data.length;
+          
+          data.forEach(notif => {
+            const div = document.createElement('div');
+            div.className = `notificacion ${notif.leida ? 'leida' : ''}`;
+            div.innerHTML = `
+              <div class="notificacion-contenido">
+                <p>${notif.mensaje}</p>
+                <small>${notif.fecha}</small>
+              </div>
+              ${!notif.leida ? '<button class="btn btn-sm btn-link" onclick="marcarLeida(' + notif.id + ')">Marcar como leída</button>' : ''}
+            `;
+            listaNotificaciones.appendChild(div);
+          });
+        })
+        .catch(error => console.error('Error al cargar notificaciones:', error));
+    }
+
+    function marcarLeida(id) {
+      fetch('../php/notificaciones.php?accion=marcar', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `id=${id}`
+      })
+      .then(() => cargarNotificaciones())
+      .catch(error => console.error('Error al marcar notificación:', error));
+    }
+
+    function marcarTodasLeidas() {
+      fetch('../php/notificaciones.php?accion=marcar_todas', {
+        method: 'POST'
+      })
+      .then(() => cargarNotificaciones())
+      .catch(error => console.error('Error al marcar todas las notificaciones:', error));
+    }
+
+    document.getElementById('iconoNotificaciones').addEventListener('click', function() {
+      document.getElementById('menuNotificaciones').classList.toggle('show');
+      cargarNotificaciones();
+    });
+
+    setInterval(cargarNotificaciones, 30000);
+  </script>
+</body>
+</html>
